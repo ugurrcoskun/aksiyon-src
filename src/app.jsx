@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   business,
   programs,
@@ -29,12 +29,12 @@ import { Label } from "./components/ui/label.jsx";
 import { Textarea } from "./components/ui/textarea.jsx";
 import { ToggleGroup, ToggleGroupItem } from "./components/ui/toggle-group.jsx";
 
-const TourViewer = lazy(() => import("./tour-viewer.jsx"));
 const courses = programs.slice(0, 4);
 const navigation = [
   { href: "#belgeler", label: "SRC eğitimleri" },
-  { href: "#sanal-tur", label: "Kursu tanıyın" },
+  { href: "#surec", label: "Kayıt süreci" },
   { href: "#yorumlar", label: "Yorumlar" },
+  { href: "#sss", label: "Sık sorulan sorular" },
   { href: "#iletisim", label: "İletişim" },
 ];
 
@@ -45,6 +45,40 @@ function ExternalLink({ children, ...props }) {
     </a>
   );
 }
+// The original artwork has a black background and is also used on the truck.
+// Key out black in the page chrome only, keeping the red frame and wordmark.
+function BrandFilters() {
+  return (
+    <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}>
+      <defs>
+        {["light", "dark"].map((surface) => (
+          <filter key={surface} id={`brand-${surface}`} colorInterpolationFilters="sRGB"
+            x="0" y="0" width="100%" height="100%" primitiveUnits="objectBoundingBox">
+            <feColorMatrix type="matrix" result="logo" values="
+              1.14 0 0 0 0
+              0 1.14 0 0 0
+              0 0 1.14 0 0
+              2.2 0 0 0 -0.11" />
+            {surface === "light" && (
+              <>
+                <feFlood floodColor="#18181b" result="ink" />
+                <feComposite in="ink" in2="logo" operator="in" result="letters" />
+                <feOffset in="letters" x=".14" y=".21" width=".35" height=".13" result="topLine" />
+                <feOffset in="letters" x=".27" y=".69" width=".46" height=".25" result="bottomLine" />
+                <feMerge>
+                  <feMergeNode in="logo" />
+                  <feMergeNode in="topLine" />
+                  <feMergeNode in="bottomLine" />
+                </feMerge>
+              </>
+            )}
+          </filter>
+        ))}
+      </defs>
+    </svg>
+  );
+}
+
 function Brand() {
   return (
     <a
@@ -54,8 +88,8 @@ function Brand() {
     >
       <img
         src="/images/aksiyon-src-logo.webp"
-        width="162"
-        height="66"
+        width="720"
+        height="293"
         alt="Aksiyon SRC Kursu"
       />
     </a>
@@ -64,13 +98,25 @@ function Brand() {
 
 function Header() {
   const [scrolled, setScrolled] = useState(false);
+  const [active, setActive] = useState("");
   const [open, setOpen] = useState(false);
   const destination = useRef(null);
   useEffect(() => {
-    const sync = () => setScrolled(window.scrollY > 32);
+    const sections = navigation.map(({ href }) => document.querySelector(href));
+    const sync = () => {
+      setScrolled(window.scrollY > 32);
+      const current = sections.findLast(
+        (el) => el.getBoundingClientRect().top <= innerHeight * 0.38,
+      );
+      setActive(current ? "#" + current.id : "");
+    };
     sync();
     window.addEventListener("scroll", sync, { passive: true });
-    return () => window.removeEventListener("scroll", sync);
+    window.addEventListener("resize", sync);
+    return () => {
+      window.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", sync);
+    };
   }, []);
   function focusDestination(event) {
     const href = destination.current;
@@ -89,7 +135,11 @@ function Header() {
         <Brand />
         <nav className="desktop-nav" aria-label="Ana menü">
           {navigation.map((item) => (
-            <a href={item.href} key={item.href}>
+            <a
+              href={item.href}
+              key={item.href}
+              aria-current={active === item.href ? "location" : undefined}
+            >
               {item.label}
             </a>
           ))}
@@ -129,6 +179,7 @@ function Header() {
                   <a
                     key={item.href}
                     href={item.href}
+                    aria-current={active === item.href ? "location" : undefined}
                     onClick={(event) => {
                       event.preventDefault();
                       destination.current = item.href;
@@ -154,71 +205,169 @@ function Header() {
   );
 }
 
-function Hero() {
+function Hero({ onChoose }) {
+  const journey = useRef(null);
+  const canvas = useRef(null);
+  const [atChoice, setAtChoice] = useState(false);
+
+  useEffect(() => {
+    const root = journey.current;
+    const surface = canvas.current;
+    const motion = matchMedia("(prefers-reduced-motion: reduce), (max-height: 500px)");
+    let scene,
+      frame,
+      closed = false;
+    let last = -1;
+    function update() {
+      frame = 0;
+      const range = root.offsetHeight - root.firstElementChild.offsetHeight;
+      const p =
+        motion.matches || range <= 0
+          ? 0
+          : Math.min(1, Math.max(0, -root.getBoundingClientRect().top / range));
+      if (p === last) return;
+      last = p;
+      root.style.setProperty("--travel", p);
+      root.style.setProperty(
+        "--phase",
+        Math.min(1, Math.max(0, (p - 0.32) / 0.36)),
+      );
+      setAtChoice(p >= 0.5);
+      if (scene && !motion.matches) {
+        scene.render(p, surface.clientWidth, surface.clientHeight);
+        surface.dataset.ready = "true";
+      }
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+    function resize() {
+      last = -1;
+      schedule();
+    }
+    async function prepare() {
+      resize();
+      if (
+        motion.matches ||
+        scene ||
+        !surface.getContext("webgl2", {
+          antialias: true,
+          powerPreference: "low-power",
+        })
+      )
+        return;
+      try {
+        const { createCrossing } = await import("./bridge-scene.js");
+        if (!closed && !scene) scene = createCrossing(surface);
+      } catch {
+        // The poster and scroll-driven course choices work without WebGL.
+      }
+      if (!closed) resize();
+    }
+    prepare();
+    motion.addEventListener("change", prepare);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", resize);
+    return () => {
+      closed = true;
+      motion.removeEventListener("change", prepare);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", resize);
+      cancelAnimationFrame(frame);
+      scene?.dispose();
+    };
+  }, []);
+
   return (
     <section
       id="anasayfa"
-      className="hero"
+      ref={journey}
+      className="journey"
       aria-labelledby="hero-heading"
       tabIndex={-1}
     >
-      <picture className="hero-photograph">
-        <source
-          media="(max-width: 640px)"
-          srcSet="/images/src-karayolu-small.webp"
-        />
-        <img
-          src="/images/src-karayolu.webp"
-          width="1400"
-          height="928"
-          alt="Dağların arasından geçen kara yolunda bir yük taşıma aracı"
-          fetchPriority="high"
-        />
-      </picture>
-      <div className="hero-shade" />
-      <div className="page-width hero-layout">
-        <div className="hero-copy">
-          <h1 id="hero-heading">
-            SRC belgenize
-            <br />
-            güvenle hazırlanın.
-          </h1>
-          <p>
-            Yolcu ve yük taşımacılığında bir sonraki adımınız.
-            <br className="desktop-break" /> SRC 1, 2, 3 ve 4 eğitimleri için
-            Çanakkale’deyiz.
-          </p>
-          <div className="hero-actions">
-            <Button asChild size="lg" className="h-12 px-6">
-              <a href="#belgeler">
-                Eğitimleri incele
-                <Icon name="arrow-down-right" />
+      <div className="hero">
+        <picture className="hero-photograph">
+          <source
+            media="(max-width: 640px) and (orientation: portrait)"
+            srcSet="/images/canakkale-mobile.webp"
+          />
+          <img
+            src="/images/canakkale.webp"
+            width="1280"
+            height="720"
+            alt="Gün batımında 1915 Çanakkale Köprüsü’nün temsili görüntüsü"
+            fetchPriority="high"
+          />
+        </picture>
+        <canvas ref={canvas} className="hero-film" aria-hidden="true" />
+        <div className="hero-shade" />
+        <div className="page-width hero-layout">
+          <div className="hero-panels">
+            <div className="hero-copy hero-intro" inert={atChoice}>
+              <a className="hero-location" href="#iletisim">
+                <Icon name="map-pin" size={17} /> Çanakkale Merkez
               </a>
-            </Button>
-            <ExternalLink
-              className="hero-whatsapp"
-              href={business.whatsappHref}
-            >
-              WhatsApp’tan yazın
-              <Icon name="arrow-up-right" size={18} />
-            </ExternalLink>
+              <h1 id="hero-heading">
+                SRC belgenize
+                <br />
+                güvenle hazırlanın.
+              </h1>
+              <p>
+                Yolcu ve yük taşımacılığı için SRC 1, 2, 3 ve 4 eğitimleri.
+                <br className="desktop-break" /> Size uygun belgeyi birlikte
+                seçelim.
+              </p>
+              <div className="hero-actions">
+                <Button asChild size="lg" className="h-12 px-6">
+                  <a href="#belgeler">
+                    Eğitimleri incele
+                    <Icon name="arrow-down-right" />
+                  </a>
+                </Button>
+                <ExternalLink
+                  className="hero-whatsapp"
+                  href={business.whatsappHref}
+                >
+                  WhatsApp’tan yazın
+                  <Icon name="arrow-up-right" size={18} />
+                </ExternalLink>
+              </div>
+            </div>
+            <div className="hero-copy hero-choice" inert={!atChoice}>
+              <h2>Ne taşıyorsunuz?</h2>
+              <p>Taşıma türünüzü seçin, ilgili SRC eğitimlerini inceleyin.</p>
+              <div className="hero-actions">
+                {["Yolcu", "Yük ve kargo"].map((label, i) => (
+                  <Button asChild key={label} size="lg" className="h-12 px-5">
+                    <a href="#belgeler" onClick={() => onChoose(i * 2)}>
+                      {label} <Icon name="arrow-down-right" size={18} />
+                    </a>
+                  </Button>
+                ))}
+              </div>
+            </div>
           </div>
-        </div>
-        <div className="hero-bottom">
-          <p>
-            Çanakkale Merkez<span>Barbaros, Troya Cd. 29/B</span>
-          </p>
-          <a href="#sanal-tur">
-            Kursu tanıyın
-            <Icon name="arrow-down-right" size={20} />
-          </a>
+          <div className="hero-bottom">
+            <a href="#belgeler" className="film-controls" aria-label="SRC eğitimlerine geç">
+              <Icon name="chevron-down" size={20} />
+              <span aria-hidden="true">
+                <i />
+              </span>
+              <small>1915 Çanakkale Köprüsü</small>
+            </a>
+            <a href="#surec">
+              Kayıt süreci
+              <Icon name="arrow-down-right" size={20} />
+            </a>
+          </div>
         </div>
       </div>
     </section>
   );
 }
 
-function Programs({ onSelect }) {
+function Programs({ onSelect, selectedIndex, onIndexChange }) {
   return (
     <section
       id="belgeler"
@@ -229,18 +378,20 @@ function Programs({ onSelect }) {
       <div className="page-width">
         <div className="section-heading">
           <h2 id="programs-heading">
-            Yaptığınız işe
+            Hangi SRC belgesi
             <br />
-            uygun SRC.
+            size uygun?
           </h2>
-          <p>
-            Belge türünü, yapacağınız taşımacılığa ve sefer bölgenize göre
-            seçin.
-          </p>
+          <p>Taşımacılık türünüze ve sefer bölgenize göre bir eğitim seçin.</p>
         </div>
-        <FeatureListShowcase items={courses} onSelect={onSelect} />
+        <FeatureListShowcase
+          selectedIndex={selectedIndex}
+          setSelectedIndex={onIndexChange}
+          items={courses}
+          onSelect={onSelect}
+        />
         <div className="course-help">
-          <p>Hangi belgeyi alacağınızdan emin değil misiniz?</p>
+          <p>Hangi belgeyi seçeceğinize karar veremediniz mi?</p>
           <a href={business.phoneHref} className="inline-link">
             Birlikte netleştirelim
             <Icon name="arrow-up-right" size={17} />
@@ -250,70 +401,6 @@ function Programs({ onSelect }) {
             <Icon name="external-link" size={15} />
           </ExternalLink>
         </div>
-      </div>
-    </section>
-  );
-}
-
-function Tour() {
-  return (
-    <section
-      id="sanal-tur"
-      className="section section-tonal"
-      aria-labelledby="tour-heading"
-      tabIndex={-1}
-    >
-      <div className="page-width tour-layout">
-        <div className="tour-copy">
-          <h2 id="tour-heading">
-            İçeriye bir
-            <br />
-            göz atın.
-          </h2>
-          <p>
-            Gerçek kurs fotoğrafları eklendiğinde bu alandan mekânı çevrim içi
-            gezebileceksiniz. Şimdilik örnek boş odayı farklı açılardan
-            inceleyebilirsiniz.
-          </p>
-          <p className="tour-demo-note">
-            Bu görünüm bir demodur; kursun gerçek iç mekânını göstermez.
-          </p>
-          <Dialog>
-            <DialogTrigger asChild>
-              <Button variant="outline" size="lg" className="h-12">
-                <Icon name="box" size={20} />
-                3D demoyu aç
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="tour-dialog sm:max-w-[760px]">
-              <DialogTitle>Örnek boş oda</DialogTitle>
-              <DialogDescription>
-                Görünümü döndürmek için sürükleyin veya açı düğmelerini
-                kullanın. Gerçek kurs turu, mekân çekimleri geldiğinde
-                eklenecek.
-              </DialogDescription>
-              <Suspense
-                fallback={
-                  <div className="tour-loading" role="status">
-                    3D görünüm yükleniyor…
-                  </div>
-                }
-              >
-                <TourViewer />
-              </Suspense>
-            </DialogContent>
-          </Dialog>
-        </div>
-        <figure className="tour-preview">
-          <img
-            src="/images/tur-demo.webp"
-            width="760"
-            height="570"
-            alt="İki duvarı, penceresi ve ahşap zemini olan örnek boş odanın 3D modeli"
-            loading="lazy"
-          />
-          <figcaption>Sanal tur önizlemesi</figcaption>
-        </figure>
       </div>
     </section>
   );
@@ -335,12 +422,15 @@ function Process() {
             sınav gününe.
           </h2>
           <p className="section-intro">
-            Kayıt, eğitim ve sınav hazırlığı. Sürecin her adımında ne
-            yapacağınızı bilerek ilerleyin.
+            Belge seçiminden sınav hazırlığına kadar üç adımda ilerleyin.
           </p>
+          <figure className="process-photo">
+            <img src="/images/roadmap/training.webp" alt="" loading="lazy" />
+            <figcaption>Temsili eğitim görseli</figcaption>
+          </figure>
         </div>
         <ol className="process-list">
-          {enrollmentSteps.map((step) => (
+          {enrollmentSteps.map((step, index) => (
             <li key={step.number}>
               <span className="process-number" aria-hidden="true">
                 {step.number}
@@ -348,6 +438,19 @@ function Process() {
               <div>
                 <h3>{step.title}</h3>
                 <p>{step.description}</p>
+                <a
+                  className="inline-link"
+                  href={["#belgeler", "#bilgi-formu", "#sss"][index]}
+                >
+                  {
+                    [
+                      "Eğitimleri karşılaştır",
+                      "Kayıt bilgisi iste",
+                      "Sık sorulan soruları gör",
+                    ][index]
+                  }
+                  <Icon name="arrow-right" size={16} />
+                </a>
               </div>
             </li>
           ))}
@@ -358,6 +461,11 @@ function Process() {
 }
 
 function Reviews() {
+  const [current, setCurrent] = useState(0);
+  const touch = useRef(null);
+  function advance(delta) {
+    setCurrent((i) => (i + delta + reviews.length) % reviews.length);
+  }
   return (
     <section
       id="yorumlar"
@@ -365,39 +473,86 @@ function Reviews() {
       aria-labelledby="reviews-heading"
       tabIndex={-1}
     >
-      <div className="page-width">
-        <div className="section-heading">
+      <div
+        className="page-width reviews-layout"
+        onTouchStart={(e) => {
+          touch.current = e.touches.length === 1 ? e.touches[0] : null;
+        }}
+        onTouchEnd={(e) => {
+          const start = touch.current;
+          touch.current = null;
+          if (!start) return;
+          const dx = e.changedTouches[0].clientX - start.clientX;
+          if (
+            Math.abs(dx) > 50 &&
+            Math.abs(dx) >
+              Math.abs(e.changedTouches[0].clientY - start.clientY) * 1.5
+          )
+            advance(dx < 0 ? 1 : -1);
+        }}
+      >
+        <div className="review-score">
           <h2 id="reviews-heading">
-            Kursiyerlerin
+            Kursiyerlerimiz
             <br />
-            deneyimi.
+            ne diyor?
           </h2>
-          <div className="review-score">
-            <p>
-              <strong>{business.score}</strong>
-              <span>/ 5 · {business.reviewCount} değerlendirme</span>
-            </p>
-            <ExternalLink href={business.googleMaps} className="inline-link">
-              Google Haritalar’da görün
-              <Icon name="arrow-up-right" size={17} />
-            </ExternalLink>
+          <p>
+            <strong>{business.score}</strong>
+            <Icon name="star" size={22} />
+            <span>{business.reviewCount} değerlendirme</span>
+          </p>
+          <ExternalLink href={business.googleMaps} className="inline-link">
+            Google Haritalar’da görün <Icon name="arrow-up-right" size={17} />
+          </ExternalLink>
+        </div>
+        <div
+          className="review-slider"
+          role="group"
+          aria-label="Kursiyer yorumları"
+          onKeyDown={(e) => {
+            if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+              e.preventDefault();
+              advance(e.key === "ArrowLeft" ? -1 : 1);
+            }
+          }}
+        >
+          <Icon name="quote" size={38} />
+          <div className="review-track" aria-live="polite" aria-atomic="true">
+            {reviews.map((review, i) => (
+              <figure
+                key={review.name}
+                className="review"
+                aria-hidden={i !== current}
+              >
+                <blockquote>“{review.quote}”</blockquote>
+                <figcaption>
+                  <span aria-hidden="true">{review.initials}</span>
+                  {review.name}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <div className="review-controls">
+            <span>
+              {current + 1} / {reviews.length}
+            </span>
+            <button
+              type="button"
+              aria-label="Önceki yorum"
+              onClick={() => advance(-1)}
+            >
+              <Icon name="arrow-left" />
+            </button>
+            <button
+              type="button"
+              aria-label="Sonraki yorum"
+              onClick={() => advance(1)}
+            >
+              <Icon name="arrow-right" />
+            </button>
           </div>
         </div>
-        <div className="reviews-layout">
-          {reviews.map((review) => (
-            <figure key={review.name} className="review">
-              <blockquote>“{review.quote}”</blockquote>
-              <figcaption>
-                <strong>{review.name}</strong>
-                <span>Google Haritalar yorumu</span>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-        <p className="source-note">
-          Puan, yorum sayısı ve alıntılar paylaşılan Google Haritalar kaydına
-          aittir; güncel değerlendirmeleri Haritalar’dan inceleyebilirsiniz.
-        </p>
       </div>
     </section>
   );
@@ -419,9 +574,11 @@ function FAQ() {
             sorular.
           </h2>
           <p className="section-intro">
-            Başvuruya dair temel bilgiler. Güncel ücret ve dönem takvimi için
-            bize ulaşın.
+            Belge seçimi, kayıt ve muafiyet hakkında en çok sorulan sorular.
           </p>
+          <a className="inline-link faq-ask" href="#bilgi-formu">
+            Başka bir soru sor <Icon name="arrow-down-right" />
+          </a>
         </div>
         <Accordion type="single" collapsible className="faq-list">
           {questions.map((question, index) => (
@@ -485,11 +642,7 @@ function Contact({ scope, onScopeChange }) {
     >
       <div className="page-width contact-layout">
         <div className="contact-details">
-          <h2 id="contact-heading">
-            Bir telefonla
-            <br />
-            başlayalım.
-          </h2>
+          <h2 id="contact-heading">Bize ulaşın.</h2>
           <p className="section-intro">
             Belge seçimi, kayıt evrakları ve eğitim tarihleri hakkında
             konuşalım.
@@ -516,6 +669,9 @@ function Contact({ scope, onScopeChange }) {
             className="contact-map"
             aria-label="Aksiyon SRC Kursu için yol tarifi al"
           >
+            <span className="map-pin" aria-hidden="true">
+              <Icon name="map-pin" size={21} /> Aksiyon SRC
+            </span>
             <img
               src="/images/konum.webp"
               width="800"
@@ -538,8 +694,40 @@ function Contact({ scope, onScopeChange }) {
             <Icon name="brand-instagram" size={17} />
           </ExternalLink>
         </div>
-        <form className="contact-form" onSubmit={submit}>
-          <h3>Size nasıl yardımcı olalım?</h3>
+        <form
+          id="bilgi-formu"
+          tabIndex={-1}
+          aria-labelledby="form-heading"
+          className="contact-form"
+          onSubmit={submit}
+        >
+          <h3 id="form-heading">Size nasıl yardımcı olalım?</h3>
+          <div className="form-field">
+            <Label id="scope-label">İlgilendiğiniz belge</Label>
+            <ToggleGroup
+              aria-labelledby="scope-label"
+              type="single"
+              variant="outline"
+              value={scope}
+              onValueChange={(value) => {
+                if (value) onScopeChange(value);
+              }}
+              spacing={2}
+              className="scope-options grid! w-full!"
+            >
+              {["SRC 1", "SRC 2", "SRC 3", "SRC 4", "Danışmak istiyorum"].map(
+                (item) => (
+                  <ToggleGroupItem
+                    className="h-11 px-1! data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+                    key={item}
+                    value={item}
+                  >
+                    {item}
+                  </ToggleGroupItem>
+                ),
+              )}
+            </ToggleGroup>
+          </div>
           <div className="form-field">
             <Label htmlFor="contact-name">Adınız soyadınız</Label>
             <Input
@@ -566,32 +754,6 @@ function Contact({ scope, onScopeChange }) {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
             />
-          </div>
-          <div className="form-field">
-            <Label id="scope-label">İlgilendiğiniz belge</Label>
-            <ToggleGroup
-              aria-labelledby="scope-label"
-              type="single"
-              variant="outline"
-              value={scope}
-              onValueChange={(value) => {
-                if (value) onScopeChange(value);
-              }}
-              spacing={2}
-              className="flex-wrap justify-start"
-            >
-              {["SRC 1", "SRC 2", "SRC 3", "SRC 4", "Danışmak istiyorum"].map(
-                (item) => (
-                  <ToggleGroupItem
-                    className="h-11 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
-                    key={item}
-                    value={item}
-                  >
-                    {item}
-                  </ToggleGroupItem>
-                ),
-              )}
-            </ToggleGroup>
           </div>
           <div className="form-field">
             <Label htmlFor="contact-notes">Sorunuz</Label>
@@ -635,21 +797,27 @@ function Footer() {
             </p>
           </div>
           <nav aria-label="Alt menü">
+            <strong>Kurs</strong>
             <a href="#belgeler">SRC eğitimleri</a>
             <a href="#surec">Kayıt süreci</a>
+            <a href="#yorumlar">Yorumlar</a>
             <a href="#sss">Sık sorulan sorular</a>
           </nav>
-          <nav aria-label="Resmî kaynaklar">
+          <nav aria-label="Kaynaklar">
+            <strong>Bağlantılar</strong>
             <ExternalLink href={sources.meb}>MEB kurs programları</ExternalLink>
             <ExternalLink href={sources.edevlet}>
               e-Devlet belge sorgulama
             </ExternalLink>
             <ExternalLink href={business.instagram}>Instagram</ExternalLink>
+            <a href="#iletisim">İletişim</a>
           </nav>
         </div>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} Aksiyon SRC Kursu</span>
-          <span>Barbaros, Çanakkale Merkez</span>
+          <a className="inline-link" href="#anasayfa">
+            Başa dön <Icon name="arrow-up-right" size={16} />
+          </a>
         </div>
       </div>
     </footer>
@@ -659,10 +827,15 @@ function MobileContact() {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     const hero = document.getElementById("anasayfa");
-    const observer = new IntersectionObserver(([entry]) =>
-      setVisible(!entry.isIntersecting),
-    );
+    const contact = document.getElementById("iletisim");
+    const observer = new IntersectionObserver(() => {
+      setVisible(
+        hero.getBoundingClientRect().bottom <= 0 &&
+          contact.getBoundingClientRect().top >= window.innerHeight,
+      );
+    });
     observer.observe(hero);
+    observer.observe(contact);
     return () => observer.disconnect();
   }, []);
   return (
@@ -688,17 +861,22 @@ function MobileContact() {
   );
 }
 export default function App() {
+  const [courseIndex, setCourseIndex] = useState(0);
   const [scope, setScope] = useState("Danışmak istiyorum");
   return (
     <>
       <a className="skip-link" href="#icerik">
         İçeriğe geç
       </a>
+      <BrandFilters />
       <Header />
       <main id="icerik" tabIndex={-1}>
-        <Hero />
-        <Programs onSelect={setScope} />
-        <Tour />
+        <Hero onChoose={setCourseIndex} />
+        <Programs
+          selectedIndex={courseIndex}
+          onIndexChange={setCourseIndex}
+          onSelect={setScope}
+        />
         <Process />
         <Reviews />
         <FAQ />

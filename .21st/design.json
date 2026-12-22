@@ -41,7 +41,7 @@
     "must": [
       "Aksiyon kırmızısı ve mevcut logo",
       "Hazır Hugeicons ikonları ve shadcn/Radix kontrolleri",
-      "Temsili fotoğraflar ve 3D demo açıkça belirtilmeli",
+      "Temsili fotoğraflar açıkça belirtilmeli",
       "Klavye erişimi, dar ekranlar ve azaltılmış hareket desteği"
     ],
     "avoid": [

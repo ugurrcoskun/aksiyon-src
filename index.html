@@ -5,6 +5,14 @@
     <meta name="theme-color" content="#ffffff" />
     <script>
       (() => {
+        const navigation = performance.getEntriesByType("navigation")[0];
+        if (navigation?.type === "reload" || (!location.hash && navigation?.type === "navigate")) {
+          history.scrollRestoration = "manual";
+          if (location.hash) {
+            history.replaceState(history.state, "", location.pathname + location.search);
+          }
+          window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+        }
         let saved;
         try { saved = localStorage.getItem("aksiyon-theme"); } catch {}
         const dark = saved === "dark" || (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);

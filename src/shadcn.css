@@ -68,7 +68,6 @@
   --red-border: rgb(183 29 46 / 25%);
   --header-surface: rgb(255 255 255 / 94%);
   --floating-surface: rgb(255 255 255 / 94%);
-  --tour-surface: #f0f0f2;
 }
 
 .dark {
@@ -97,7 +96,6 @@
   --red-glow: #f25460;
   --header-surface: rgb(10 12 16 / 94%);
   --floating-surface: rgb(16 16 18 / 94%);
-  --tour-surface: #171719;
 }
 
 @layer base {

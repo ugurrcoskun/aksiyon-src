@@ -32,7 +32,6 @@ export const navigation = [
   { label: "Ana Sayfa", href: "#anasayfa" },
   { label: "Belgeler", href: "#belgeler" },
   { label: "Süreç", href: "#surec" },
-  { label: "3D Tur", href: "#sanal-tur" },
   { label: "Yorumlar", href: "#yorumlar" },
   { label: "SSS", href: "#sss" },
   { label: "İletişim", href: "#iletisim" },
@@ -87,10 +86,9 @@ export const heroStages = [
     stats: [
       { value: "Birebir", label: "Süreç rehberliği" },
       { value: "Düzenli", label: "Bilgilendirme" },
-      { value: "3D Demo", label: "Sınıf önizleme" },
     ],
-    ctaLabel: "3D demo alanı",
-    ctaHref: "#sanal-tur",
+    ctaLabel: "Kayıt sürecini incele",
+    ctaHref: "#surec",
   },
   {
     id: "sinav",
@@ -134,7 +132,7 @@ export const programs = [
     range: "Uluslararası & Yurt içi",
     icon: "globe",
     image: "/images/roadmap/coach.webp",
-    imagePosition: "52% 65%",
+    imagePosition: "52% 100%",
   },
   {
     code: "02",
@@ -266,20 +264,6 @@ export const expandableScopes = [
 
 export const showcaseSlides = [
   {
-    id: "tour-demo",
-    badge: "İnteraktif 3D Demo",
-    headline: "Gelmeden önce keşfedin.",
-    subheadline:
-      "Kursu çevrim içi gezebileceğiniz alanı hazırlıyoruz. Şimdilik örnek boş odayı döndürebilir, mekânı farklı açılardan inceleyebilirsiniz.",
-    isDemo3D: true,
-    facts: [
-      { key: "Görünüm", value: "Örnek boş oda" },
-      { key: "Gezinme", value: "Sürükleyerek döndürün" },
-      { key: "Gerçek kurs turu", value: "Fotoğraflar eklendiğinde açılacak" },
-      { key: "Adres", value: "Barbaros, Troya Cd. 29/B" },
-    ],
-  },
-  {
     id: "konum",
     badge: "Barbaros Merkez Şube",
     headline: "Troya Cd. 29/B Konumu.",
@@ -354,19 +338,19 @@ export const enrollmentSteps = [
     number: "01",
     title: "Taşımacılık türünüzü belirleyin",
     description:
-      "Yolcu mu yoksa yük/kargo mu taşıyacağınıza, seferlerinizin yurt içi mi uluslararası mı olduğuna göre SRC 1, 2, 3 veya 4 arasından doğru kapsamı netleştirin.",
+      "Yolcu mu, yük mü taşıyorsunuz? Seferlerinizin yurt içi veya uluslararası olmasına göre belgenizi seçin.",
   },
   {
     number: "02",
-    title: "Kursla iletişime geçip güncel bilgi alın",
+    title: "Kayıt bilgilerini öğrenin",
     description:
-      "Güncel başvuru evraklarını, ders saatlerini, dönem açılış tarihini ve ücret bilgisini telefon, WhatsApp veya yüz yüze görüşme ile öğrenin.",
+      "Gerekli evrakları, ders saatlerini, dönem başlangıcını ve güncel ücreti kursa sorun.",
   },
   {
     number: "03",
     title: "Eğitimi tamamlayıp sınava hazırlanın",
     description:
-      "Kayıt sonrasında eğitim programına katılın, hatırlatma ve bilgilendirmeleri takip ederek sınav sürecinizi düzenli biçimde tamamlayın.",
+      "Derslere katılın ve sınav tarihine ilişkin kurs duyurularını takip edin.",
   },
 ];
 
