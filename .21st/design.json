@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "project": {
+    "name": "aksiyon-src",
+    "productType": "Yerel SRC kursu tanıtım ve iletişim sitesi",
+    "stack": ["react", "shadcn", "tailwind-v4", "vite"]
+  },
+  "sources": {
+    "tokens": ["src/shadcn.css", "src/styles.css"],
+    "components": ["src/components/ui"],
+    "assets": ["public/images"],
+    "instructions": []
+  },
+  "design": {
+    "colorMode": "light-and-dark",
+    "colors": {},
+    "typography": {},
+    "spacing": {},
+    "radius": {},
+    "shadows": {},
+    "motion": {},
+    "density": "editorial"
+  },
+  "components": {
+    "installed": [
+      "accordion",
+      "button",
+      "card",
+      "dialog",
+      "feature-list-showcase",
+      "input",
+      "label",
+      "textarea",
+      "toggle",
+      "toggle-group"
+    ],
+    "preferredPrimitives": ["radix-ui"],
+    "patterns": []
+  },
+  "constraints": {
+    "must": [
+      "Aksiyon kırmızısı ve mevcut logo",
+      "Hazır Hugeicons ikonları ve shadcn/Radix kontrolleri",
+      "Temsili fotoğraflar ve 3D demo açıkça belirtilmeli",
+      "Klavye erişimi, dar ekranlar ve azaltılmış hareket desteği"
+    ],
+    "avoid": [
+      "Dekoratif renkli kart kenarları",
+      "Tekrarlanan kapsam galerileri ve rozet sıraları",
+      "Sahte istatistikler veya gerçekmiş gibi gösterilen demo mekânlar",
+      "Gereksiz otomatik kayan içerik ve her bölüme giriş animasyonu"
+    ]
+  },
+  "decisions": [
+    {
+      "decision": "Kullanıcının Impeccable ile mevcut arayüzü temizleme isteği doğrultusunda fotoğraflı kırmızı marka korunur; içerik tekrarı azaltılır.",
+      "source": "Kullanıcı talebi, 22 Aralık 2026"
+    },
+    {
+      "decision": "Belge seçimi: Felipe Menezes Feature List Showcase; iletişim formu: Meschac Irung Tailark Contact Form. Kaynaklar vendor/21st altında.",
+      "source": "21st MCP 27506 ve 4741"
+    }
+  ],
+  "evidence": [
+    {
+      "fact": "components.installed",
+      "source": "src/components/ui"
+    },
+    {
+      "fact": "project.stack:react",
+      "source": "package.json"
+    },
+    {
+      "fact": "project.stack:shadcn",
+      "source": "components.json"
+    },
+    {
+      "fact": "project.stack:tailwind-v4",
+      "source": "package.json"
+    },
+    {
+      "fact": "project.stack:vite",
+      "source": "package.json"
+    }
+  ],
+  "generatedAt": "2026-12-22T08:42:17.374Z"
+}

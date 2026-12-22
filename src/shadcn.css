@@ -101,19 +101,22 @@
 }
 
 @layer base {
-  * { @apply border-border outline-ring/50; }
-  body { @apply bg-background text-foreground font-sans; }
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
 }
 
-/* Photo-backed controls retain their contrast in either page theme. */
-.muro-hero [data-slot="button"][data-variant="outline"],
-.muro-header[data-scrolled="false"] .theme-toggle,
-.muro-header[data-scrolled="false"] .mobile-menu-trigger {
-  background: rgb(16 16 18 / 48%);
+/* Header controls stay legible over the opening photograph. */
+.site-header[data-scrolled="false"] .theme-toggle,
+.site-header[data-scrolled="false"] .menu-trigger {
+  background: rgb(16 16 18 / 30%);
   color: #fff;
-  border-color: rgb(255 255 255 / 30%);
+  border-color: rgb(255 255 255 / 32%);
 }
-.muro-hero [data-slot="button"][data-variant="outline"]:hover,
-.muro-header[data-scrolled="false"] .theme-toggle:hover {
-  background: rgb(255 255 255 / 18%);
+.site-header[data-scrolled="false"] .theme-toggle:hover,
+.site-header[data-scrolled="false"] .menu-trigger:hover {
+  background: rgb(255 255 255 / 15%);
 }
