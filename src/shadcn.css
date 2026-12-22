@@ -1,0 +1,119 @@
+@layer theme, base, legacy, components, utilities;
+@import "tailwindcss" source(none);
+@source "./";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: Manrope, sans-serif;
+}
+
+/* Shared shadcn and page tokens; Aksiyon red stays the primary color. */
+:root {
+  color-scheme: light;
+  --radius: 0.625rem;
+  --background: #ffffff;
+  --foreground: #18181b;
+  --card: #ffffff;
+  --card-foreground: #18181b;
+  --popover: #ffffff;
+  --popover-foreground: #18181b;
+  --primary: #b71d2e;
+  --primary-foreground: #ffffff;
+  --secondary: #f0f0f2;
+  --secondary-foreground: #18181b;
+  --muted: #f4f4f5;
+  --muted-foreground: #606069;
+  --accent: #f0f0f2;
+  --accent-foreground: #18181b;
+  --destructive: #dc2626;
+  --border: rgb(24 24 27 / 12%);
+  --input: rgb(24 24 27 / 20%);
+  --ring: #b71d2e;
+  --bg: var(--background);
+  --bg-muted: #f5f5f6;
+  --ink: var(--foreground);
+  --card-elevated: #ebebee;
+  --deep: #eeeeef;
+  --subtle: #66666f;
+  --border-strong: rgb(24 24 27 / 20%);
+  --red: var(--primary);
+  --red-band: #ae1929;
+  --red-hover: #9f1524;
+  --red-glow: #b71d2e;
+  --red-soft: rgb(183 29 46 / 10%);
+  --red-border: rgb(183 29 46 / 25%);
+  --header-surface: rgb(255 255 255 / 94%);
+  --floating-surface: rgb(255 255 255 / 94%);
+  --tour-surface: #f0f0f2;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #101010;
+  --foreground: #fafafa;
+  --card: #202022;
+  --card-foreground: #fafafa;
+  --popover: #202022;
+  --popover-foreground: #fafafa;
+  --secondary: #27272a;
+  --secondary-foreground: #fafafa;
+  --muted: #27272a;
+  --muted-foreground: #aaaab0;
+  --accent: #27272a;
+  --accent-foreground: #fafafa;
+  --destructive: #ef4444;
+  --border: rgb(255 255 255 / 10%);
+  --input: rgb(255 255 255 / 15%);
+  --ring: #d44454;
+  --bg-muted: #1a1a1b;
+  --card-elevated: #28282a;
+  --deep: #0b0b0c;
+  --subtle: #9898a1;
+  --border-strong: rgb(255 255 255 / 18%);
+  --red-glow: #f25460;
+  --header-surface: rgb(10 12 16 / 94%);
+  --floating-surface: rgb(16 16 18 / 94%);
+  --tour-surface: #171719;
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  body { @apply bg-background text-foreground font-sans; }
+}
+
+/* Photo-backed controls retain their contrast in either page theme. */
+.muro-hero [data-slot="button"][data-variant="outline"],
+.muro-header[data-scrolled="false"] .theme-toggle,
+.muro-header[data-scrolled="false"] .mobile-menu-trigger {
+  background: rgb(16 16 18 / 48%);
+  color: #fff;
+  border-color: rgb(255 255 255 / 30%);
+}
+.muro-hero [data-slot="button"][data-variant="outline"]:hover,
+.muro-header[data-scrolled="false"] .theme-toggle:hover {
+  background: rgb(255 255 255 / 18%);
+}

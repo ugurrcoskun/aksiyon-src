@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.prerender/
+.git/
+.codex/
+.DS_Store
+.env
+.env.*
+*.log
+Muro*
+vendor/

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="tr" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="theme-color" content="#ffffff" />
+    <script>
+      (() => {
+        let saved;
+        try { saved = localStorage.getItem("aksiyon-theme"); } catch {}
+        const dark = saved === "dark" || (saved !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.classList.toggle("dark", dark);
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+        document.querySelector('meta[name="theme-color"]').content = dark ? "#101010" : "#ffffff";
+      })();
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Çanakkale Merkez’de Aksiyon SRC Kursu. SRC 1, SRC 2, SRC 3 ve SRC 4 belge türlerini, kayıt adımlarını ve kursun iletişim bilgilerini inceleyin." />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="tr_TR" />
+    <meta property="og:title" content="Aksiyon SRC Kursu | Çanakkale SRC Belgesi" />
+    <meta property="og:description" content="Çanakkale’de SRC belgesi için kurslarımızı ve kayıt adımlarını inceleyin, bize ulaşın." />
+    <title>Aksiyon SRC Kursu | Çanakkale SRC Belgesi</title>
+    <link rel="icon" type="image/webp" href="/images/aksiyon-src-logo.webp" />
+    <link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "LocalBusiness",
+        "name": "Aksiyon SRC Kursu",
+        "description": "Çanakkale Merkez’de SRC mesleki yeterlilik kursu.",
+        "telephone": "+905539471000",
+        "email": "aksiyonsrckursucanakkale@gmail.com",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "Barbaros, Troya Cd. 29/B",
+          "addressLocality": "Çanakkale Merkez",
+          "addressRegion": "Çanakkale",
+          "postalCode": "17100",
+          "addressCountry": "TR"
+        },
+        "geo": {"@type": "GeoCoordinates", "latitude": 40.1343086, "longitude": 26.4119689},
+        "hasMap": "https://www.google.com/maps?cid=11849466619401197641",
+        "sameAs": ["https://www.instagram.com/canakkaleaksiyonsrckursu/"]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+.moving-cards-block { min-width: 0; }
+.moving-cards-window { overflow: hidden; mask-image: linear-gradient(to right, transparent, #fff 4%, #fff 96%, transparent); }
+.moving-cards-track { display: flex; width: max-content; gap: 20px; padding: 12px 0; animation: moving-cards-scroll 90s linear infinite; }
+.moving-cards-window:hover .moving-cards-track, .moving-cards-window[data-paused="true"] .moving-cards-track, .moving-cards-window:focus-within .moving-cards-track { animation-play-state: paused; }
+.moving-quote { flex: none; width: 420px; padding: 32px; border: 0; border-radius: 20px; background: var(--card); box-shadow: inset 0 0 0 1px var(--border); }
+.moving-quote figure { display: flex; flex-direction: column; justify-content: space-between; gap: 32px; height: 100%; }
+.moving-quote blockquote { margin: 0; color: var(--foreground); font-size: 16px; line-height: 1.7; }
+.moving-quote figcaption { display: flex; flex-direction: column; gap: 4px; }
+.moving-quote strong { font-size: 14px; font-weight: 600; }
+.moving-quote figcaption span { font-size: 12px; color: var(--muted-foreground); }
+.moving-cards-pause { display: flex; align-items: center; gap: 8px; min-height: 40px; margin-top: 16px; margin-left: auto; padding: 0 12px; border: 0; background: transparent; color: var(--muted-foreground); font-size: 12px; }
+.moving-cards-pause:hover { color: var(--foreground); }
+@keyframes moving-cards-scroll { to { transform: translateX(calc(-50% - 10px)); } }
+@media (max-width: 640px) { .moving-quote { width: min(330px, 85vw); padding: 26px; } .moving-quote blockquote { font-size: 15px; } }
+@media (prefers-reduced-motion: reduce) { .moving-cards-window { overflow-x: auto; mask-image: none; } .moving-cards-track { animation: none; } .moving-quote[aria-hidden="true"] { display: none; } }
